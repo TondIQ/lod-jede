@@ -34,7 +34,6 @@
             const data = imgData.data;
             const navstiveno = new Uint8Array(w * h);
 
-            // Začne v levém horním rohu [0, 0] a šíří se jen po vnějším bílém pozadí
             const zasobnik = [[0, 0]];
             navstiveno[0] = 1;
 
@@ -86,9 +85,22 @@
             }
         });
 
+        // Pozice kamery / světa (posouvá se místo lodi)
+        let svet = {
+            x: 0,
+            y: 0
+        };
+
+        // Zkušební ostrov na mapě, abys viděl pohyb světa
+        let ostrov = {
+            x: 300,
+            y: 300,
+            r: 80
+        };
+
         let hrac = {
-            x: cnvs.width / 2,
-            y: cnvs.height / 2,
+            x: cnvs.width / 2 - 40, // Pevný střed obrazovky
+            y: cnvs.height / 2 - 71,
             rotace: 180,
             speed: 3,
             sirka: 80,
@@ -107,6 +119,14 @@
             ctx.restore();
         }
 
+        function vykresliSvet() {
+            // Vykreslí zkušební ostrov posunutý o souřadnice světa
+            ctx.fillStyle = "sandybrown";
+            ctx.beginPath();
+            ctx.arc(ostrov.x + svet.x, ostrov.y + svet.y, ostrov.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
         function upravaPoziceHrace() {
             if (Object.values(keys).filter(Boolean).length >= 2) {
                 pravaRychlostHrace = hrac.speed / Math.SQRT2;
@@ -117,13 +137,14 @@
             const p = pravaRychlostHrace;
             const rad = hrac.rotace * Math.PI / 180;
 
+            // Místo hrac.x a hrac.y měníme svet.x a svet.y opačným znaménkem
             if (keys.s) {
-                hrac.x += Math.sin(rad) * hrac.speed;
-                hrac.y -= Math.cos(rad) * hrac.speed;
+                svet.x -= Math.sin(rad) * hrac.speed;
+                svet.y += Math.cos(rad) * hrac.speed;
             }
             if (keys.w) {
-                hrac.x -= Math.sin(rad) * hrac.speed;
-                hrac.y += Math.cos(rad) * hrac.speed;
+                svet.x += Math.sin(rad) * hrac.speed;
+                svet.y -= Math.cos(rad) * hrac.speed;
             }
 
             if (keys.d) {
@@ -138,8 +159,11 @@
             ctx.clearRect(0, 0, cnvs.width, cnvs.height);
             ctx.fillStyle = "blue";
             ctx.fillRect(0, 0, cnvs.width, cnvs.height);
+
             upravaPoziceHrace();
+            vykresliSvet();
             vykresliHrace();
+
             requestAnimationFrame(gameLoop);
         }
         
