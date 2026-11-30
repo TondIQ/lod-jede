@@ -20,7 +20,6 @@
         const obrazekLodi = new Image();
         obrazekLodi.src = "lod.jpg";
 
-        // Pomocné plátno pro vyčištěnou loď bez bílého pozadí
         const cistaLod = document.createElement("canvas");
         const cistaCtx = cistaLod.getContext("2d");
 
@@ -29,15 +28,42 @@
             cistaLod.height = obrazekLodi.height;
             cistaCtx.drawImage(obrazekLodi, 0, 0);
 
-            const imgData = cistaCtx.getImageData(0, 0, cistaLod.width, cistaLod.height);
+            const w = cistaLod.width;
+            const h = cistaLod.height;
+            const imgData = cistaCtx.getImageData(0, 0, w, h);
             const data = imgData.data;
+            const navstiveno = new Uint8Array(w * h);
 
-            // Projde všechny pixely a bílé zprůhlední
-            for (let i = 0; i < data.length; i += 4) {
-                if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) {
-                    data[i + 3] = 0;
+            // Začne v levém horním rohu [0, 0] a šíří se jen po vnějším bílém pozadí
+            const zasobnik = [[0, 0]];
+            navstiveno[0] = 1;
+
+            while (zasobnik.length > 0) {
+                const [x, y] = zasobnik.pop();
+                const idx = (y * w + x) * 4;
+
+                if (data[idx] > 235 && data[idx + 1] > 235 && data[idx + 2] > 235) {
+                    data[idx + 3] = 0;
+
+                    const sousedi = [
+                        [x + 1, y],
+                        [x - 1, y],
+                        [x, y + 1],
+                        [x, y - 1]
+                    ];
+
+                    for (const [nx, ny] of sousedi) {
+                        if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                            const nPos = ny * w + nx;
+                            if (!navstiveno[nPos]) {
+                                navstiveno[nPos] = 1;
+                                zasobnik.push([nx, ny]);
+                            }
+                        }
+                    }
                 }
             }
+
             cistaCtx.putImageData(imgData, 0, 0);
         };
 
