@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body { margin: 0; overflow: hidden; } 
+    </style>
+</head>
+<body>
+    <canvas id="game"></canvas>
+    <script>
+        const cnvs = document.getElementById("game");
+        const ctx = cnvs.getContext("2d");
+
+        cnvs.width = window.innerWidth;
+        cnvs.height = window.innerHeight;
+
+        const obrazekLodi = new Image();
+        obrazekLodi.src = "lod.jpg";
+
+        let keys = {
+            "w": false,
+            "s": false,
+            "a": false,
+            "d": false
+        };
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key in keys) {
+                keys[e.key] = true;
+            }
+        });
+
+        document.addEventListener("keyup", function(e) {
+            if (e.key in keys) {
+                keys[e.key] = false;
+            }
+        });
+
+        let hrac = {
+            x: cnvs.width / 2,
+            y: cnvs.height / 2,
+            rotace: 180,
+            speed: 3,
+            sirka: 80,
+            vyska: 142
+        };
+        let pravaRychlostHrace = hrac.speed;
+
+        function vykresliHrace() {
+            if (hrac.rotace >= 360) hrac.rotace -= 360;
+            if (hrac.rotace < 0) hrac.rotace += 360;
+
+            else if (hrac.rotace > 0 && hrac.rotace < 360) {
+                ctx.save();
+                ctx.translate(hrac.x + hrac.sirka / 2, hrac.y + hrac.vyska / 2);
+                ctx.rotate(hrac.rotace * Math.PI / 180);
+                ctx.drawImage(obrazekLodi, -hrac.sirka / 2, -hrac.vyska / 2, hrac.sirka, hrac.vyska);
+                ctx.restore();
+            }
+        }
+
+        function upravaPoziceHrace() {
+            if (Object.values(keys).filter(Boolean).length >= 2) {
+                pravaRychlostHrace = hrac.speed / Math.SQRT2;
+            } else {
+                pravaRychlostHrace = hrac.speed;
+            }
+
+            const p = pravaRychlostHrace;
+            const rad = hrac.rotace * Math.PI / 180; // Převod stupňů na radiány
+
+            if (keys.s) {
+                hrac.x += Math.sin(rad) * hrac.speed;
+                hrac.y -= Math.cos(rad) * hrac.speed;
+            }
+            if (keys.w) {
+                hrac.x -= Math.sin(rad) * hrac.speed;
+                hrac.y += Math.cos(rad) * hrac.speed;
+            }
+
+            if (keys.d) {
+                hrac.rotace += p;
+            }
+            if (keys.a) {
+                hrac.rotace -= p;
+            }
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, cnvs.width, cnvs.height);
+            upravaPoziceHrace();
+            vykresliHrace();
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
