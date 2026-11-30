@@ -20,6 +20,27 @@
         const obrazekLodi = new Image();
         obrazekLodi.src = "lod.jpg";
 
+        // Pomocné plátno pro vyčištěnou loď bez bílého pozadí
+        const cistaLod = document.createElement("canvas");
+        const cistaCtx = cistaLod.getContext("2d");
+
+        obrazekLodi.onload = function() {
+            cistaLod.width = obrazekLodi.width;
+            cistaLod.height = obrazekLodi.height;
+            cistaCtx.drawImage(obrazekLodi, 0, 0);
+
+            const imgData = cistaCtx.getImageData(0, 0, cistaLod.width, cistaLod.height);
+            const data = imgData.data;
+
+            // Projde všechny pixely a bílé zprůhlední
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) {
+                    data[i + 3] = 0;
+                }
+            }
+            cistaCtx.putImageData(imgData, 0, 0);
+        };
+
         let keys = {
             "w": false,
             "s": false,
@@ -56,7 +77,7 @@
             ctx.save();
             ctx.translate(hrac.x + hrac.sirka / 2, hrac.y + hrac.vyska / 2);
             ctx.rotate(hrac.rotace * Math.PI / 180);
-            ctx.drawImage(obrazekLodi, -hrac.sirka / 2, -hrac.vyska / 2, hrac.sirka, hrac.vyska);
+            ctx.drawImage(cistaLod, -hrac.sirka / 2, -hrac.vyska / 2, hrac.sirka, hrac.vyska);
             ctx.restore();
         }
 
