@@ -53,13 +53,11 @@
             if (hrac.rotace >= 360) hrac.rotace -= 360;
             if (hrac.rotace < 0) hrac.rotace += 360;
 
-            else if (hrac.rotace > 0 && hrac.rotace < 360) {
-                ctx.save();
-                ctx.translate(hrac.x + hrac.sirka / 2, hrac.y + hrac.vyska / 2);
-                ctx.rotate(hrac.rotace * Math.PI / 180);
-                ctx.drawImage(obrazekLodi, -hrac.sirka / 2, -hrac.vyska / 2, hrac.sirka, hrac.vyska);
-                ctx.restore();
-            }
+            ctx.save();
+            ctx.translate(hrac.x + hrac.sirka / 2, hrac.y + hrac.vyska / 2);
+            ctx.rotate(hrac.rotace * Math.PI / 180);
+            ctx.drawImage(obrazekLodi, -hrac.sirka / 2, -hrac.vyska / 2, hrac.sirka, hrac.vyska);
+            ctx.restore();
         }
 
         function upravaPoziceHrace() {
@@ -70,7 +68,7 @@
             }
 
             const p = pravaRychlostHrace;
-            const rad = hrac.rotace * Math.PI / 180; // Převod stupňů na radiány
+            const rad = hrac.rotace * Math.PI / 180;
 
             if (keys.s) {
                 hrac.x += Math.sin(rad) * hrac.speed;
@@ -91,10 +89,13 @@
 
         function gameLoop() {
             ctx.clearRect(0, 0, cnvs.width, cnvs.height);
+            ctx.fillStyle = "blue";
+            ctx.fillRect(0, 0, cnvs.width, cnvs.height);
             upravaPoziceHrace();
             vykresliHrace();
             requestAnimationFrame(gameLoop);
         }
+        
         requestAnimationFrame(gameLoop);
     </script>
 </body>
